@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talk">
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.svg">
+<title>Talk</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <form id="quick" autocomplete="off">
+    <input id="quicktext" placeholder="Type something to say…" enterkeyhint="send" aria-label="Type something to say">
+    <button type="submit" class="go">Speak</button>
+  </form>
+  <div class="bar">
+    <button id="edit" type="button">Edit</button>
+    <button id="stop" type="button">Stop</button>
+    <button id="settingsbtn" type="button">Voice</button>
+  </div>
+</header>
+<div id="now" hidden></div>
+<main id="grid"></main>
+<div id="editbar" hidden>
+  <button id="add" type="button">+ Add button</button>
+  <button id="done" type="button">Done</button>
+</div>
+
+<dialog id="editor">
+  <form method="dialog" id="editform">
+    <label>Label on the button<input id="elabel" maxlength="40"></label>
+    <label>What it says<textarea id="etext" rows="4"></textarea></label>
+    <label>Colour<div id="swatches"></div></label>
+    <div class="row">
+      <button value="delete" id="edelete" type="button" class="danger">Delete</button>
+      <button value="cancel" type="button" id="ecancel">Cancel</button>
+      <button value="ok" id="esave" type="submit" class="go">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settings">
+  <form method="dialog">
+    <label>Voice<select id="voice"></select></label>
+    <label>Speed <output id="rateout"></output><input id="rate" type="range" min="0.5" max="1.5" step="0.05"></label>
+    <label class="check"><input id="showbig" type="checkbox"> Show the words in large text while speaking</label>
+    <p class="hint">iPhone: turn the silent switch off and the volume up, or nothing is heard.</p>
+    <div class="row">
+      <button type="button" id="test">Test</button>
+      <button value="ok" class="go">Close</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
