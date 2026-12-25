@@ -51,8 +51,10 @@ function render(){
   var g=$('grid');g.innerHTML='';g.className=editing?'editing':'';
   state.tiles.forEach(function(t,i){
     var d=document.createElement('div');d.className='tile';d.style.background=t.color;d.textContent=t.label||t.text;
-    d.addEventListener('click',function(){editing?openEditor(t):speak(t.text)});
+    d.dataset.id=t.id;
+    d.addEventListener('click',function(e){if(justDragged){e.stopPropagation();return}editing?openEditor(t):speak(t.text)});
     if(editing){
+      attachDrag(d);
       [['l','◀',-1],['r','▶',1]].forEach(function(m){
         var w=document.createElement('div');w.className='mv '+m[0];
         var b=document.createElement('button');b.type='button';b.textContent=m[1];b.setAttribute('aria-label',m[2]<0?'Move earlier':'Move later');
@@ -63,6 +65,49 @@ function render(){
     g.appendChild(d);
   });
   $('editbar').hidden=!editing;$('edit').textContent=editing?'Editing…':'Edit';
+}
+var justDragged=false;
+// Edit mode: drag a box anywhere (mouse: just drag; finger: press and hold a moment, then drag, so scrolling still works).
+function attachDrag(d){
+  d.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.mv')||(e.pointerType==='mouse'&&e.button!==0))return;
+    var g=$('grid'),touch=e.pointerType!=='mouse',sx=e.clientX,sy=e.clientY,px=sx,py=sy,gx=0,gy=0,live=false,hold=null,tick=null;
+    function place(){d.style.transform='none';var r=d.getBoundingClientRect();d.style.transform='translate('+(px-gx-r.left)+'px,'+(py-gy-r.top)+'px) scale(1.04)'}
+    function over(){
+      d.style.pointerEvents='none';var hit=document.elementFromPoint(px,py);d.style.pointerEvents='';
+      var t=hit&&hit.closest&&hit.closest('.tile');
+      if(t&&t!==d&&t.parentNode===g){var kids=Array.prototype.slice.call(g.children);g.insertBefore(d,kids.indexOf(d)<kids.indexOf(t)?t.nextSibling:t)}
+      place();
+    }
+    function start(){
+      live=true;var r=d.getBoundingClientRect();gx=sx-r.left;gy=sy-r.top;
+      d.classList.add('drag');if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}
+      tick=setInterval(function(){var h=window.innerHeight;if(py>h-90)window.scrollBy(0,14);else if(py<150)window.scrollBy(0,-14);over()},30);
+      place();
+    }
+    function block(ev){if(live)ev.preventDefault()}
+    function move(ev){
+      px=ev.clientX;py=ev.clientY;
+      if(!live){if(Math.abs(px-sx)+Math.abs(py-sy)>(touch?10:5)){if(touch)finish(false);else start()}return}
+      ev.preventDefault();over();
+    }
+    function finish(commit){
+      clearTimeout(hold);clearInterval(tick);
+      document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cancel);document.removeEventListener('touchmove',block);
+      if(!live)return;
+      d.classList.remove('drag');d.style.transform='';
+      if(commit){
+        var ids=Array.prototype.map.call(g.children,function(c){return c.dataset.id});
+        state.tiles.sort(function(a,b){return ids.indexOf(a.id)-ids.indexOf(b.id)});save();
+      }
+      justDragged=true;setTimeout(function(){justDragged=false},60);render();
+    }
+    function up(){finish(true)}
+    function cancel(){finish(false)}
+    document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cancel);
+    document.addEventListener('touchmove',block,{passive:false});
+    if(touch)hold=setTimeout(start,320);
+  });
 }
 function move(i,dir){var j=i+dir;if(j<0||j>=state.tiles.length)return;var t=state.tiles.splice(i,1)[0];state.tiles.splice(j,0,t);save();render()}
 $('edit').addEventListener('click',function(){editing=!editing;render()});

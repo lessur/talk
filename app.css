@@ -17,6 +17,8 @@ button.danger{background:#b3261e;color:#fff}
   box-shadow:0 2px 0 rgba(0,0,0,.25);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tile:active{transform:scale(.97)}
 .editing .tile{outline:3px dashed var(--text);outline-offset:-3px}
+.tile.drag{z-index:4;opacity:.92;box-shadow:0 14px 28px rgba(0,0,0,.4);transition:none;pointer-events:none}
+.editing .tile{touch-action:pan-y}
 .tile .mv{position:absolute;bottom:4px;display:flex;gap:6px}
 .tile .mv button{padding:4px 10px;font-size:18px;background:rgba(255,255,255,.9)}
 .tile .mv.l{left:6px}.tile .mv.r{right:6px}
