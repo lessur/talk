@@ -7,16 +7,16 @@ Live at **https://talk.theorycanvas.com**
 ## First steps (any phone)
 
 1. **iPhone:** turn the silent switch off (no orange showing) and turn the volume up, or nothing is heard.
-2. Open **⋯ → Voice and size → Test voice** once, so the phone's voice is awake. You can also pick a voice and speed there.
+2. Tap **Voice → Test voice** once, so the phone's voice is awake. You can also pick a voice and speed there.
 3. **Put it on your home screen** (⋯ → *Put it on my home screen*): iPhone Safari Share → Add to Home Screen; Android Chrome ⋮ → Install app. It then opens full screen, works with no connection, and Safari will not clear its saved data.
 
 ## Using it
 
-- The screen is your buttons. **Tap a button to speak it.** At the bottom, type anything and tap **Speak**.
+- **Tap a button to speak it.** At the top, type anything and tap **Speak**. **Stop** cuts the voice off, **Voice** sets the voice, speed and button size.
 - **Tabs** along the bottom switch between sets of buttons (Quick, Needs, ...) and **lists** of phrases. **⋯ → Tabs** adds, renames, reorders and deletes tabs.
 - **History** keeps everything you typed and spoke. Tap a line to say it again; tap its **⋯** to make it a **button** (you choose the tab), **move it to a list**, or delete it.
-- **⋯ → Edit buttons on this tab**: tap a button to change its words, colour or tab, **drag** a button anywhere (on a touch screen press and hold a moment, then drag; or use ◀ ▶), **+ Add button**, or Delete.
-- **Voice and size** has a smaller button size to fit more on screen.
+- **Edit** (top): tap a button to change its words, colour or tab, **drag** a button anywhere (on a touch screen press and hold a moment, then drag; or use ◀ ▶), **+ Add button**, or Delete.
+- **Voice** also has a smaller button size to fit more on screen.
 
 ## Privacy
 

@@ -7,33 +7,38 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Talk">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14213d">
 <meta name="description" content="Tap a button or type, and your phone says it out loud. Everything stays on your phone.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.svg">
 <title>Talk</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <div id="app">
+  <header id="top">
+    <form id="quick" autocomplete="off">
+      <input id="quicktext" placeholder="Type something to say…" enterkeyhint="send" aria-label="Type something to say">
+      <button type="submit" id="speakbtn" class="go">Speak</button>
+    </form>
+    <div class="bar">
+      <button id="edit" type="button">Edit</button>
+      <button id="stop" type="button">Stop</button>
+      <button id="voicebtn" type="button">Voice</button>
+    </div>
+  </header>
   <main id="view" tabindex="-1"></main>
   <div id="now" hidden></div>
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <div id="dock">
-    <form id="quick" autocomplete="off">
-      <input id="quicktext" placeholder="Type something to say…" enterkeyhint="send" aria-label="Type something to say">
-      <button type="button" id="stop" hidden>Stop</button>
-      <button type="submit" id="speakbtn" class="go">Speak</button>
-    </form>
     <div id="editbar" hidden>
       <button id="add" type="button">+ Add button</button>
-      <button id="done" type="button" class="go">Done</button>
+      <button id="done" type="button">Done</button>
     </div>
     <nav id="tabs" aria-label="Tabs">
       <div id="tablist" role="tablist"></div>
-      <button id="menubtn" type="button" aria-label="Menu">⋯</button>
+      <button id="menubtn" type="button" aria-label="More: tabs, privacy, install">⋯</button>
     </nav>
   </div>
 </div>
@@ -76,9 +81,7 @@
 
 <dialog id="menudlg">
   <div class="stack">
-    <button type="button" id="m-edit">Edit buttons on this tab</button>
     <button type="button" id="m-tabs">Tabs…</button>
-    <button type="button" id="m-voice">Voice and size…</button>
     <button type="button" id="m-install">Put it on my home screen…</button>
     <button type="button" id="m-privacy">Privacy and backup…</button>
     <button type="button" id="m-close">Close</button>
@@ -139,9 +142,9 @@
   <details id="d-other"><summary>Samsung Internet or Firefox</summary>
     <ol><li><b>Samsung Internet:</b> tap the ≡ menu, then <b>Add page to</b>, then <b>Home screen</b>.</li><li><b>Firefox:</b> tap ⋮, then <b>Install</b>.</li></ol></details>
   <details open><summary>Before you rely on it</summary>
-    <ol><li><b>iPhone:</b> turn the silent switch off and turn the volume up.</li><li>Open ⋯ → <b>Voice and size</b> → <b>Test voice</b> once so the phone's voice is awake.</li></ol></details>
+    <ol><li><b>iPhone:</b> turn the silent switch off and turn the volume up.</li><li>Tap <b>Voice</b> → <b>Test voice</b> once so the phone's voice is awake.</li></ol></details>
   <div class="row"><button type="button" id="installclose" class="go">Close</button></div>
 </dialog>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
