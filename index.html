@@ -5,8 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Talk">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14213d">
+<meta name="description" content="Tap a button or type, and your phone says it out loud. Everything stays on your phone.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.svg">
@@ -14,48 +17,130 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header>
-  <form id="quick" autocomplete="off">
-    <input id="quicktext" placeholder="Type something to say…" enterkeyhint="send" aria-label="Type something to say">
-    <button type="submit" class="go">Speak</button>
-  </form>
-  <div class="bar">
-    <button id="edit" type="button">Edit</button>
-    <button id="stop" type="button">Stop</button>
-    <button id="settingsbtn" type="button">Voice</button>
+<div id="app">
+  <main id="view" tabindex="-1"></main>
+  <div id="now" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="dock">
+    <form id="quick" autocomplete="off">
+      <input id="quicktext" placeholder="Type something to say…" enterkeyhint="send" aria-label="Type something to say">
+      <button type="button" id="stop" hidden>Stop</button>
+      <button type="submit" id="speakbtn" class="go">Speak</button>
+    </form>
+    <div id="editbar" hidden>
+      <button id="add" type="button">+ Add button</button>
+      <button id="done" type="button" class="go">Done</button>
+    </div>
+    <nav id="tabs" aria-label="Tabs">
+      <div id="tablist" role="tablist"></div>
+      <button id="menubtn" type="button" aria-label="Menu">⋯</button>
+    </nav>
   </div>
-</header>
-<div id="now" hidden></div>
-<main id="grid"></main>
-<div id="editbar" hidden>
-  <button id="add" type="button">+ Add button</button>
-  <button id="done" type="button">Done</button>
 </div>
 
 <dialog id="editor">
   <form method="dialog" id="editform">
     <label>Label on the button<input id="elabel" maxlength="40"></label>
-    <label>What it says<textarea id="etext" rows="4"></textarea></label>
+    <label>What it says<textarea id="etext" rows="3"></textarea></label>
+    <label>Tab<select id="etab"></select></label>
     <label>Colour<div id="swatches"></div></label>
     <div class="row">
-      <button value="delete" id="edelete" type="button" class="danger">Delete</button>
-      <button value="cancel" type="button" id="ecancel">Cancel</button>
-      <button value="ok" id="esave" type="submit" class="go">Save</button>
+      <button id="edelete" type="button" class="danger">Delete</button>
+      <button type="button" id="ecancel">Cancel</button>
+      <button id="esave" type="submit" class="go">Save</button>
     </div>
   </form>
 </dialog>
 
-<dialog id="settings">
-  <form method="dialog">
-    <label>Voice<select id="voice"></select></label>
-    <label>Speed <output id="rateout"></output><input id="rate" type="range" min="0.5" max="1.5" step="0.05"></label>
-    <label class="check"><input id="showbig" type="checkbox"> Show the words in large text while speaking</label>
-    <p class="hint">iPhone: turn the silent switch off and the volume up, or nothing is heard.</p>
+<dialog id="phrasedlg">
+  <form method="dialog" id="phraseform">
+    <label>Phrase<textarea id="ptext" rows="4"></textarea></label>
     <div class="row">
-      <button type="button" id="test">Test</button>
-      <button value="ok" class="go">Close</button>
+      <button type="button" id="pcancel">Cancel</button>
+      <button type="submit" class="go">Save</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="rowdlg">
+  <p id="rowtitle" class="quote"></p>
+  <div class="stack">
+    <div class="pair"><select id="mk-tab" aria-label="Tab for the new button"></select><button type="button" id="mk" class="go">Make a button</button></div>
+    <div class="pair" id="mvbox"><select id="mv-tab" aria-label="List to move to"></select><button type="button" id="mv">Move to list</button></div>
+    <p class="hint" id="nolist" hidden>To move phrases into a list, add a List tab first (⋯ menu → Tabs).</p>
+    <button type="button" id="rowedit">Edit the words</button>
+    <button type="button" id="rowdel" class="danger">Delete</button>
+    <button type="button" id="rowclose">Close</button>
+  </div>
+</dialog>
+
+<dialog id="menudlg">
+  <div class="stack">
+    <button type="button" id="m-edit">Edit buttons on this tab</button>
+    <button type="button" id="m-tabs">Tabs…</button>
+    <button type="button" id="m-voice">Voice and size…</button>
+    <button type="button" id="m-install">Put it on my home screen…</button>
+    <button type="button" id="m-privacy">Privacy and backup…</button>
+    <button type="button" id="m-close">Close</button>
+  </div>
+</dialog>
+
+<dialog id="tabsdlg">
+  <h2>Tabs</h2>
+  <div id="tabrows" class="stack"></div>
+  <form id="tabadd" class="pair addtab">
+    <input id="newtab" maxlength="20" placeholder="New tab name" aria-label="New tab name">
+    <select id="newkind" aria-label="Kind of tab"><option value="grid">Buttons</option><option value="list">List</option></select>
+    <button type="submit" class="go">Add</button>
+  </form>
+  <p class="hint"><b>Buttons</b> tabs hold big tap-to-speak buttons. <b>List</b> tabs hold phrases, one per line. <b>History</b> is always last.</p>
+  <div class="row"><button type="button" id="tabsclose" class="go">Done</button></div>
+</dialog>
+
+<dialog id="settings">
+  <h2>Voice and size</h2>
+  <label>Voice<select id="voice"></select></label>
+  <p class="hint" id="voicenote"></p>
+  <label>Speed <output id="rateout"></output><input id="rate" type="range" min="0.5" max="1.5" step="0.05"></label>
+  <label>Button size<select id="size"><option value="s">Small (fit more)</option><option value="m">Medium</option><option value="l">Large</option></select></label>
+  <label class="check"><input id="showbig" type="checkbox"> Show the words in large text while speaking</label>
+  <p class="hint">iPhone: turn the silent switch off (no orange showing) and turn the volume up, or nothing is heard.</p>
+  <div class="row">
+    <button type="button" id="test">Test voice</button>
+    <button type="button" id="settingsclose" class="go">Close</button>
+  </div>
+</dialog>
+
+<dialog id="privacy">
+  <h2>Privacy: it all stays on your phone</h2>
+  <p><b>Everything you type, every button, tab and the history is saved only in this phone's browser.</b> It is never sent to a server. There are no accounts, no ads and no tracking of what you say.</p>
+  <p>Speech is made by your phone's own voice, so your words stay on it. A few phones also offer <b>online</b> voices, marked in the voice list, which send the words over the internet to make the sound. They are never used unless you choose one and say yes when asked.</p>
+  <p>The only thing that travels is the page itself, downloaded from the web when you open it. After the first time it also works without a connection.</p>
+  <p class="hint">Clearing the browser's website data erases your buttons and history. Safari can also clear data for sites you have not opened in about a week; a Home Screen app is exempt. Save a backup now and then.</p>
+  <div class="stack">
+    <button type="button" id="b-save">Save a backup file</button>
+    <button type="button" id="b-restore">Restore from a backup file</button>
+    <button type="button" id="b-clearhist">Clear my history</button>
+    <button type="button" id="b-erase" class="danger">Erase everything on this phone</button>
+    <button type="button" id="privacyclose" class="go">Close</button>
+  </div>
+  <input type="file" id="b-file" accept="application/json,.json" hidden>
+</dialog>
+
+<dialog id="install">
+  <h2>Put it on your home screen</h2>
+  <p>It then opens full screen like an app, works without a connection, and your saved data is kept safe.</p>
+  <button type="button" id="installnow" class="go" hidden>Install now</button>
+  <details id="d-ios"><summary>iPhone or iPad</summary>
+    <ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (a square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+    <p class="hint">The Home Screen app keeps its own data, separate from Safari. Make your buttons there, or use <b>Privacy and backup</b> to move them across.</p></details>
+  <details id="d-android"><summary>Android (Chrome)</summary>
+    <ol><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li><li>Tap <b>Install</b>.</li></ol></details>
+  <details id="d-other"><summary>Samsung Internet or Firefox</summary>
+    <ol><li><b>Samsung Internet:</b> tap the ≡ menu, then <b>Add page to</b>, then <b>Home screen</b>.</li><li><b>Firefox:</b> tap ⋮, then <b>Install</b>.</li></ol></details>
+  <details open><summary>Before you rely on it</summary>
+    <ol><li><b>iPhone:</b> turn the silent switch off and turn the volume up.</li><li>Open ⋯ → <b>Voice and size</b> → <b>Test voice</b> once so the phone's voice is awake.</li></ol></details>
+  <div class="row"><button type="button" id="installclose" class="go">Close</button></div>
 </dialog>
 <script src="app.js"></script>
 </body>
