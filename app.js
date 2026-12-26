@@ -3,9 +3,8 @@
 var KEY='talk.v2',OLD='talk.v1';
 var COLORS=['#2f7d4f','#1d5fa8','#b3261e','#8a4fb5','#c26a00','#00796b','#555b66','#a1306b'];
 var QUICK=[['Yes','Yes'],['No','No'],['Thank you','Thank you'],['Please','Please'],['Wait','Please wait a moment'],
-  ['I need help','I need help, please'],['Water','Could I have some water, please?'],['Bathroom','I need to use the bathroom'],
-  ['Repeat','Could you say that again, please?'],["I can't talk",'I have lost my voice and I am not allowed to speak. Please bear with me.']];
-var NEEDS=[['Hungry','I am hungry'],['Tired','I am tired and need to rest'],
+  ['I need help','I need help, please'],['Repeat','Could you say that again, please?'],["I can't talk",'I have lost my voice and I am not allowed to speak. Please bear with me.']];
+var NEEDS=[['Water','Could I have some water, please?'],['Bathroom','I need to use the bathroom'],['Hungry','I am hungry'],['Tired','I am tired and need to rest'],
   ['In pain','I am in pain'],['Too hot','I am too hot'],['Too cold','I am too cold'],['Medicine','I need my medicine']];
 function $(i){return document.getElementById(i)}
 function uid(){return Math.random().toString(36).slice(2,9)}
@@ -68,7 +67,7 @@ if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoic
 
 /* ---- speaking ---- */
 var hideTimer=null,safety=null;
-function setSpeaking(on){}
+function setSpeaking(on){$('stop').hidden=!on}
 function addHistory(text){
   state.history=state.history.filter(function(h){return h.text!==text});
   state.history.unshift({id:uid(),text:text,t:Date.now()});
@@ -112,8 +111,7 @@ function render(){
   document.documentElement.dataset.size=state.size;
   $('view').className='sz-'+state.size;
   renderTabs();renderView();
-  var grid=curTab().kind==='grid';
-  $('editbar').hidden=!editing;$('tabs').hidden=editing;$('edit').disabled=!grid;$('edit').textContent=editing?'Editing…':'Edit';
+  $('quick').hidden=editing;$('editbar').hidden=!editing;
 }
 function renderView(){
   var v=$('view'),t=curTab();v.innerHTML='';
@@ -156,7 +154,7 @@ function renderGrid(v,t){
     g.appendChild(d);
   });
   v.appendChild(g);
-  if(!mine.length)v.appendChild(el('div','empty',editing?'No buttons on this tab yet. Tap + Add button.':'No buttons on this tab yet. Tap Edit above, or make one from a line in History.'));
+  if(!mine.length)v.appendChild(el('div','empty',editing?'No buttons on this tab yet. Tap + Add button.':'No buttons on this tab yet. Open the ⋯ menu and choose Edit buttons, or make one from a line in History.'));
 }
 // put this tab's buttons in a new order, leaving every other tab's buttons where they are
 function reorderTab(tabId,ids){
@@ -210,7 +208,6 @@ function attachDrag(d){
 }
 
 /* ---- edit mode and the button editor ---- */
-$('edit').addEventListener('click',function(){if(curTab().kind!=='grid')return;editing=!editing;render()});
 $('done').addEventListener('click',function(){editing=false;render()});
 $('add').addEventListener('click',function(){openEditor(null)});
 var chosen=COLORS[0];
@@ -281,10 +278,13 @@ $('rowdel').addEventListener('click',function(){
 
 /* ---- the ⋯ menu ---- */
 function openOnly(id){['menudlg','tabsdlg','settings','privacy','install'].forEach(function(d){if($(d).open)$(d).close()});$(id).showModal()}
-$('menubtn').addEventListener('click',function(){$('menudlg').showModal()});
+$('menubtn').addEventListener('click',function(){
+  var t=curTab();$('m-edit').hidden=t.kind!=='grid';$('menudlg').showModal();
+});
 $('m-close').addEventListener('click',function(){$('menudlg').close()});
+$('m-edit').addEventListener('click',function(){$('menudlg').close();editing=true;render()});
 $('m-tabs').addEventListener('click',function(){openOnly('tabsdlg');drawTabs()});
-$('voicebtn').addEventListener('click',function(){
+$('m-voice').addEventListener('click',function(){
   $('rate').value=state.rate;$('rateout').textContent=state.rate+'×';$('showbig').checked=!!state.big;$('size').value=state.size;
   var p=pickVoice();if(p)$('voice').value=p.voiceURI;openOnly('settings');
 });
