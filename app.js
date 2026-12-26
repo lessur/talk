@@ -6,20 +6,29 @@ var QUICK=[['Yes','Yes'],['No','No'],['Thank you','Thank you'],['Please','Please
   ['I need help','I need help, please'],['Repeat','Could you say that again, please?'],["I can't talk",'I have lost my voice and I am not allowed to speak. Please bear with me.']];
 var NEEDS=[['Water','Could I have some water, please?'],['Bathroom','I need to use the bathroom'],['Hungry','I am hungry'],['Tired','I am tired and need to rest'],
   ['In pain','I am in pain'],['Too hot','I am too hot'],['Too cold','I am too cold'],['Medicine','I need my medicine']];
+// Colour schemes. "pal" gives each of the 8 button colours a tone in that scheme, so buttons stay told apart; the colour stored on a button never changes.
+var SCHEMES={
+  bright:{name:'Bright (colourful)'},
+  slate:{name:'Slate (calm blues)',pal:['#2f4858','#33658a','#3d5a80','#4a6572','#42596b','#2b4162','#546a7b','#385170'],meta:'#1c2733'},
+  sage:{name:'Sage (soft natural tones)',pal:['#4b6b57','#5b7366','#66684f','#7a6252','#855f4d','#4f6b73','#6b5670','#566b45'],meta:'#2a3a30'},
+  graphite:{name:'Graphite (dark)',pal:['#3a3f47','#444b55','#2f353d','#4a4f58','#3d444d','#353a42','#50565f','#2c3138'],meta:'#0a0c0f'},
+  paper:{name:'Paper (light, minimal)',pal:['#2f4858','#33658a','#3d5a80','#4a6572','#42596b','#2b4162','#546a7b','#385170'],meta:'#14213d'}
+};
+function shade(c){var s=SCHEMES[state.scheme],i=COLORS.indexOf(c);return s&&s.pal&&i>=0?s.pal[i]:c}
 function $(i){return document.getElementById(i)}
 function uid(){return Math.random().toString(36).slice(2,9)}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
 function tilesFor(list,tab,start){return list.map(function(d,i){return{id:uid(),tab:tab,label:d[0],text:d[1],color:COLORS[(i+(start||0))%COLORS.length]}})}
 function fresh(){
   return {v:2,tabs:[{id:'quick',name:'Quick',kind:'grid'},{id:'needs',name:'Needs',kind:'grid'},{id:'phrases',name:'Phrases',kind:'list'}],
-    tiles:tilesFor(QUICK,'quick').concat(tilesFor(NEEDS,'needs',2)),phrases:[],history:[],tab:'quick',voice:'',online:[],rate:1,big:true,size:'m'};
+    tiles:tilesFor(QUICK,'quick').concat(tilesFor(NEEDS,'needs',2)),phrases:[],history:[],tab:'quick',voice:'',online:[],rate:1,big:true,size:'m',scheme:'bright'};
 }
 function normalise(s){
   if(!s||!Array.isArray(s.tabs)||!s.tabs.length||!Array.isArray(s.tiles))return null;
   s.v=2;s.phrases=Array.isArray(s.phrases)?s.phrases:[];s.history=Array.isArray(s.history)?s.history:[];
   s.tabs=s.tabs.filter(function(t){return t&&t.id&&t.id!=='history'}).map(function(t){return{id:String(t.id),name:String(t.name||'Tab'),kind:t.kind==='list'?'list':'grid'}});
   if(!s.tabs.length)return null;
-  s.rate=+s.rate||1;s.size=['s','m','l'].indexOf(s.size)>=0?s.size:'m';s.big=s.big!==false;s.voice=s.voice||'';s.online=Array.isArray(s.online)?s.online.map(String):[];
+  s.rate=+s.rate||1;s.size=['s','m','l'].indexOf(s.size)>=0?s.size:'m';s.big=s.big!==false;s.voice=s.voice||'';s.scheme=SCHEMES[s.scheme]?s.scheme:'bright';s.online=Array.isArray(s.online)?s.online.map(String):[];
   if(s.tab!=='history'&&!s.tabs.some(function(t){return t.id===s.tab}))s.tab=s.tabs[0].id;
   return s;
 }
@@ -109,6 +118,8 @@ function go(id){state.tab=id;editing=false;save();render();$('view').scrollTop=0
 /* ---- the main area ---- */
 function render(){
   document.documentElement.dataset.size=state.size;
+  if(state.scheme==='bright')delete document.documentElement.dataset.scheme;else document.documentElement.dataset.scheme=state.scheme;
+  var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',(SCHEMES[state.scheme].meta)||'#14213d');
   $('view').className='sz-'+state.size;
   renderTabs();renderView();
   $('quick').hidden=editing;$('editbar').hidden=!editing;
@@ -142,7 +153,7 @@ function renderGrid(v,t){
   var g=el('div','grid'+(editing?' editing':''));g.id='grid';
   var mine=state.tiles.filter(function(x){return x.tab===t.id});
   mine.forEach(function(tile,i){
-    var d=el('div','tile',tile.label||tile.text);d.style.background=tile.color;d.dataset.id=tile.id;
+    var d=el('div','tile',tile.label||tile.text);d.style.background=shade(tile.color);d.style.setProperty('--tc',shade(tile.color));d.dataset.id=tile.id;
     d.addEventListener('click',function(e){if(justDragged){e.stopPropagation();return}editing?openEditor(tile):speak(tile.text)});
     if(editing){
       attachDrag(d);
@@ -213,7 +224,7 @@ $('add').addEventListener('click',function(){openEditor(null)});
 var chosen=COLORS[0];
 function drawSwatches(){
   var s=$('swatches');s.innerHTML='';
-  COLORS.forEach(function(c){var b=el('button');b.type='button';b.style.background=c;b.setAttribute('aria-label','Colour '+c);
+  COLORS.forEach(function(c){var b=el('button');b.type='button';b.style.background=shade(c);b.setAttribute('aria-label','Colour '+(COLORS.indexOf(c)+1));
     if(c===chosen)b.className='on';b.addEventListener('click',function(){chosen=c;drawSwatches()});s.appendChild(b)});
 }
 function openEditor(t){
@@ -277,6 +288,7 @@ $('rowdel').addEventListener('click',function(){
 });
 
 /* ---- the ⋯ menu ---- */
+Object.keys(SCHEMES).forEach(function(k){var o=el('option',null,SCHEMES[k].name);o.value=k;$('scheme').appendChild(o)});
 function openOnly(id){['menudlg','tabsdlg','settings','privacy','install'].forEach(function(d){if($(d).open)$(d).close()});$(id).showModal()}
 $('menubtn').addEventListener('click',function(){
   var t=curTab();$('m-edit').hidden=t.kind!=='grid';$('menudlg').showModal();
@@ -285,7 +297,7 @@ $('m-close').addEventListener('click',function(){$('menudlg').close()});
 $('m-edit').addEventListener('click',function(){$('menudlg').close();editing=true;render()});
 $('m-tabs').addEventListener('click',function(){openOnly('tabsdlg');drawTabs()});
 $('m-voice').addEventListener('click',function(){
-  $('rate').value=state.rate;$('rateout').textContent=state.rate+'×';$('showbig').checked=!!state.big;$('size').value=state.size;
+  $('rate').value=state.rate;$('rateout').textContent=state.rate+'×';$('showbig').checked=!!state.big;$('size').value=state.size;$('scheme').value=state.scheme;
   var p=pickVoice();if(p)$('voice').value=p.voiceURI;openOnly('settings');
 });
 $('m-privacy').addEventListener('click',function(){openOnly('privacy')});
@@ -333,6 +345,7 @@ $('voice').addEventListener('change',function(){
 });
 $('rate').addEventListener('input',function(){state.rate=parseFloat(this.value);$('rateout').textContent=state.rate+'×';save()});
 $('showbig').addEventListener('change',function(){state.big=this.checked;save()});
+$('scheme').addEventListener('change',function(){state.scheme=this.value;save();render()});
 $('size').addEventListener('change',function(){state.size=this.value;save();render()});
 $('test').addEventListener('click',function(){speak('Hello, this is how I sound.')});
 
